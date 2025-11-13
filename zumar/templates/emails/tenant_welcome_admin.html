@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenue sur {{ tenant.name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #667eea;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎉 Bienvenue sur {{ tenant.name }} !</h1>
+        <p>Votre centre d'imagerie médicale est prêt</p>
+    </div>
+
+    <div class="content">
+        <p>Bonjour {{ user.name }},</p>
+
+        <p>
+            Félicitations ! Votre centre <strong>{{ tenant.name }}</strong> a été créé avec succès
+            et est maintenant opérationnel.
+        </p>
+
+        <div class="info-box">
+            <h3>Informations de connexion</h3>
+            <p><strong>URL d'accès :</strong> <a href="{{ login_url }}">{{ domain.domain }}</a></p>
+            <p><strong>Email :</strong> {{ user.email }}</p>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="{{ login_url }}" class="button">
+                Accéder à mon centre
+            </a>
+        </div>
+
+        <h3>Prochaines étapes</h3>
+        <ol>
+            <li>Connectez-vous avec vos identifiants</li>
+            <li>Configurez les paramètres de votre centre</li>
+            <li>Invitez vos collaborateurs</li>
+            <li>Commencez à gérer vos examens d'imagerie</li>
+        </ol>
+
+        <div class="info-box">
+            <h3>Besoin d'aide ?</h3>
+            <p>
+                Notre équipe est à votre disposition pour vous accompagner dans la prise en main
+                de la plateforme.
+            </p>
+            <p>
+                📧 Email : <a href="mailto:support@zumar.fr">support@zumar.fr</a><br>
+                📞 Téléphone : +33 1 23 45 67 89
+            </p>
+        </div>
+
+        <p>
+            Nous vous souhaitons une excellente expérience avec notre plateforme !
+        </p>
+
+        <p>
+            Cordialement,<br>
+            <strong>L'équipe Imagerie Médicale</strong>
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>
+            Cet email a été envoyé automatiquement. Merci de ne pas y répondre directement.
+        </p>
+    </div>
+</body>
+</html>

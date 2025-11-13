@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Création en cours...{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h1 class="text-center mb-4">Création de votre centre en cours...</h1>
+            <p class="text-center lead text-muted">{{ tenant_name }}</p>
+
+            <!-- Progress Steps -->
+            <div class="progress-steps mt-5">
+                <!-- Étape 1: Tenant créé -->
+                <div class="step-item completed" id="step-tenant">
+                    <div class="step-icon">
+                        <i class="fas fa-check-circle text-success fa-3x"></i>
+                    </div>
+                    <div class="step-label mt-2">
+                        <strong>Centre créé</strong>
+                        <p class="text-muted mb-0">Informations enregistrées</p>
+                    </div>
+                </div>
+
+                <!-- Étape 2: Schéma PostgreSQL -->
+                <div class="step-item processing" id="step-schema">
+                    <div class="step-icon">
+                        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                    <div class="step-label mt-2">
+                        <strong>Configuration base de données</strong>
+                        <p class="text-muted mb-0">Création du schéma...</p>
+                    </div>
+                </div>
+
+                <!-- Étape 3: Emails -->
+                <div class="step-item pending" id="step-email">
+                    <div class="step-icon">
+                        <i class="fas fa-circle text-muted fa-3x"></i>
+                    </div>
+                    <div class="step-label mt-2">
+                        <strong>Envoi des emails</strong>
+                        <p class="text-muted mb-0">En attente...</p>
+                    </div>
+                </div>
+
+                <!-- Étape 4: Prêt -->
+                <div class="step-item pending" id="step-ready">
+                    <div class="step-icon">
+                        <i class="fas fa-circle text-muted fa-3x"></i>
+                    </div>
+                    <div class="step-label mt-2">
+                        <strong>Finalisation</strong>
+                        <p class="text-muted mb-0">En attente...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completion Message (hidden initially) -->
+            <div id="completion-message" class="alert alert-success mt-5" style="display: none;">
+                <h4 class="alert-heading">
+                    <i class="fas fa-check-circle"></i> Votre centre est prêt !
+                </h4>
+                <p>Vous allez être redirigé vers la page de connexion dans quelques secondes...</p>
+                <hr>
+                <a href="https://{{ domain }}/accounts/login/" class="btn btn-success btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Accéder à mon centre
+                </a>
+            </div>
+
+            <!-- Error Message (hidden initially) -->
+            <div id="error-message" class="alert alert-danger mt-5" style="display: none;">
+                <h4 class="alert-heading">
+                    <i class="fas fa-exclamation-circle"></i> Une erreur est survenue
+                </h4>
+                <p>La création du centre a rencontré un problème. Notre équipe a été notifiée.</p>
+                <a href="{% url 'home' %}" class="btn btn-outline-danger">
+                    Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.progress-steps {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 2rem 0;
+}
+
+.step-item {
+    text-align: center;
+    flex: 1;
+}
+
+.step-icon {
+    margin-bottom: 1rem;
+}
+
+.step-label strong {
+    font-size: 1.1rem;
+}
+
+.step-label p {
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}
+
+{% block javascript %}
+{{ block.super }}
+<script>
+const tenantId = {{ tenant_id|default:0 }};
+const domain = "{{ domain }}";
+
+if (!tenantId) {
+    document.getElementById('error-message').style.display = 'block';
+} else {
+    // Polling toutes les 2 secondes
+    const checkInterval = setInterval(checkStatus, 2000);
+    let attempts = 0;
+    const maxAttempts = 60; // 2 minutes max
+
+    async function checkStatus() {
+        attempts++;
+
+        if (attempts > maxAttempts) {
+            clearInterval(checkInterval);
+            document.getElementById('error-message').style.display = 'block';
+            document.querySelector('#step-schema .spinner-border').remove();
+            document.querySelector('#step-schema .step-icon').innerHTML =
+                '<i class="fas fa-exclamation-triangle text-warning fa-3x"></i>';
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/tenants/${tenantId}/status/`);
+            if (!response.ok) {
+                throw new Error('API error');
+            }
+
+            const status = await response.json();
+
+            // Mettre à jour les étapes
+            updateStep('step-schema', status.schema_created);
+            updateStep('step-email', status.emails_sent);
+            updateStep('step-ready', status.ready);
+
+            // Si tout est prêt
+            if (status.ready) {
+                clearInterval(checkInterval);
+                document.getElementById('completion-message').style.display = 'block';
+
+                // Redirection automatique après 3 secondes
+                setTimeout(() => {
+                    window.location.href = `https://${domain}/accounts/login/`;
+                }, 3000);
+            }
+        } catch (error) {
+            console.error('Error checking status:', error);
+            // Continue trying...
+        }
+    }
+
+    function updateStep(stepId, completed) {
+        const step = document.getElementById(stepId);
+        if (!step || completed === step.dataset.completed) return;
+
+        step.dataset.completed = completed;
+
+        const icon = step.querySelector('.step-icon');
+        const label = step.querySelector('.step-label p');
+
+        if (completed) {
+            step.classList.remove('processing', 'pending');
+            step.classList.add('completed');
+            icon.innerHTML = '<i class="fas fa-check-circle text-success fa-3x"></i>';
+            label.textContent = 'Terminé';
+        }
+    }
+
+    // Premier check immédiat
+    checkStatus();
+}
+</script>
+{% endblock %}

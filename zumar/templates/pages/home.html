@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}Plateforme d'Imagerie Médicale{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <h1>Bienvenue sur la Plateforme d'Imagerie Médicale</h1>
+        <p class="lead">
+            Accédez à votre centre d'imagerie en toute simplicité
+        </p>
+
+        <!-- ============================================================ -->
+        <!-- FLUX OPTIMISÉ : Email unique = Connexion directe -->
+        <!-- ============================================================ -->
+        <div class="centre-finder text-center">
+            <a href="{% url 'account_login' %}" class="btn btn-primary btn-lg me-2">
+                <i class="fas fa-sign-in-alt"></i> Se connecter
+            </a>
+            <a href="{% url 'tenants:list_centres' %}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-list"></i> Découvrir nos centres
+            </a>
+        </div>
+        <p class="text-center mt-3 text-muted">
+            <small>Connectez-vous avec votre email, nous vous redirigerons automatiquement vers votre centre</small>
+        </p>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- FEATURES SECTION -->
+<!-- ============================================================ -->
+<section class="features py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                    <h3>Sécurisé</h3>
+                    <p>Données médicales chiffrées et conformes RGPD</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <i class="fas fa-users fa-3x text-primary"></i>
+                    <h3>Multi-utilisateurs</h3>
+                    <p>Gestion des droits par centre</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <i class="fas fa-mobile-alt fa-3x text-primary"></i>
+                    <h3>Accessible</h3>
+                    <p>Sur ordinateur, tablette et mobile</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- CTA SECTION -->
+<!-- ============================================================ -->
+<section class="cta-section bg-primary text-white py-5">
+    <div class="container text-center">
+        <h2>Votre centre n'est pas encore inscrit ?</h2>
+        <p class="lead">Créez votre centre en quelques minutes et profitez d'un essai gratuit de 30 jours</p>
+        <a href="{% url 'tenants:provision_tenant' %}" class="btn btn-light btn-lg me-2">
+            <i class="fas fa-plus-circle"></i> Créer mon centre
+        </a>
+        <a href="mailto:contact@zumar.fr" class="btn btn-outline-light btn-lg">
+            <i class="fas fa-envelope"></i> Nous contacter
+        </a>
+    </div>
+</section>
+{% endblock %}

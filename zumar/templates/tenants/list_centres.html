@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Liste des centres{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-5">Centres d'imagerie médicale</h1>
+
+    {% if centres %}
+        <div class="row">
+            {% for centre in centres %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ centre.name }}</h5>
+
+                        {% if centre.address %}
+                        <p class="card-text text-muted">
+                            <i class="fas fa-map-marker-alt"></i> {{ centre.address }}
+                        </p>
+                        {% endif %}
+
+                        {% if centre.city %}
+                        <p class="card-text">
+                            <small class="text-muted">{{ centre.postal_code }} {{ centre.city }}</small>
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        {% if centre.phone %}
+                        <p class="mb-1">
+                            <i class="fas fa-phone"></i> {{ centre.phone }}
+                        </p>
+                        {% endif %}
+                        {% if centre.email %}
+                        <p class="mb-0">
+                            <i class="fas fa-envelope"></i> {{ centre.email }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i>
+            Aucun centre disponible pour le moment.
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-5">
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à l'accueil
+        </a>
+    </div>
+</div>
+{% endblock %}
